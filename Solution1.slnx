@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ExcelToSQLScriptGeneration/ExcelToSQLScriptGeneration.csproj" />
+  <Project Path="WinFormsApp1/WinFormsApp1.csproj" Id="78eaa7de-a08d-469b-bca3-1bf2bb82be97" />
+</Solution>
