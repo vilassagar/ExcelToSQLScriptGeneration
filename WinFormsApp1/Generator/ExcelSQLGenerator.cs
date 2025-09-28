@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using WinFormsApp1.Configs;
 using WinFormsApp1.Enums;
 using WinFormsApp1.InfoFiles;
+using WinFormsApp1.Services;
 
 namespace WinFormsApp1.Generator
 {
@@ -150,6 +151,56 @@ namespace WinFormsApp1.Generator
             }
 
             return Path.Combine(outputDir, fileName);
+        }
+
+        public void InsertDataDirectly(string filePath, string worksheetName, DatabaseTableConfig config, int batchSize, Action<int, int> progressCallback)
+        {
+            if (!File.Exists(filePath))
+                throw new FileNotFoundException($"Excel file not found: {filePath}");
+
+            using var workbook = new XLWorkbook(filePath);
+            var worksheet = workbook.Worksheet(worksheetName);
+
+            if (worksheet?.RangeUsed() == null)
+                throw new InvalidOperationException("Worksheet is empty or not found");
+
+            var sheetInfo = AnalyzeExcelSheet(worksheet);
+            int totalRows = sheetInfo.DataRows;
+            if (totalRows <= 0)
+                throw new InvalidOperationException("No data rows to process");
+
+            int currentRow = 0;
+            for (int startRow = 2; startRow <= sheetInfo.TotalRows; startRow += batchSize)
+            {
+                int endRow = Math.Min(startRow + batchSize - 1, sheetInfo.TotalRows);
+                var batchData = new List<List<object>>();
+                for (int row = startRow; row <= endRow; row++)
+                {
+                    var values = new List<object>();
+                    foreach (var mapping in config.ColumnMappings)
+                    {
+                        object value = null;
+                        if (mapping.MappingType == ColumnMappingType.DirectMapping && mapping.ExcelColumnIndex > 0)
+                        {
+                            value = worksheet.Cell(row, mapping.ExcelColumnIndex).GetString()?.Trim();
+                        }
+                        else if (mapping.MappingType == ColumnMappingType.StaticValue)
+                        {
+                            value = mapping.StaticValue;
+                        }
+                        else
+                        {
+                            value = null;
+                        }
+                        values.Add(value ?? DBNull.Value);
+                    }
+                    batchData.Add(values);
+                    currentRow++;
+                }
+                // Insert batch into database
+                DatabaseService.InsertBatch(config, batchData);
+                progressCallback?.Invoke(currentRow, totalRows);
+            }
         }
     }
 }

@@ -136,6 +136,52 @@ namespace WinFormsApp1.Services
             return tableInfo;
         }
 
+        public static void InsertBatch(DatabaseTableConfig config, List<List<object>> batchData)
+        {
+            var connectionConfig = config.ConnectionConfig;
+            using var connection = CreateConnection(connectionConfig);
+            connection.Open();
+            using var transaction = connection.BeginTransaction();
+            try
+            {
+                var columnNames = string.Join(", ", config.ColumnMappings.Select(m => $"[{m.DatabaseColumn.ColumnName}]"));
+                var tableName = string.IsNullOrEmpty(config.SchemaName) ? config.TableName : $"{config.SchemaName}.{config.TableName}";
+                var placeholders = string.Join(", ", config.ColumnMappings.Select((m, i) => $"@p{i}"));
+                string insertSql = $"INSERT INTO {tableName} ({columnNames}) VALUES ({placeholders})";
+                foreach (var rowValues in batchData)
+                {
+                    using var cmd = connection.CreateCommand();
+                    cmd.CommandText = insertSql;
+                    for (int i = 0; i < rowValues.Count; i++)
+                    {
+                        var param = cmd.CreateParameter();
+                        param.ParameterName = $"@p{i}";
+                        param.Value = rowValues[i] ?? DBNull.Value;
+                        cmd.Parameters.Add(param);
+                    }
+                    cmd.Transaction = transaction;
+                    cmd.ExecuteNonQuery();
+                }
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
+        private static IDbConnection CreateConnection(DatabaseConnectionConfig config)
+        {
+            return config.DatabaseType switch
+            {
+                DatabaseType.SqlServer => new SqlConnection(config.ConnectionString),
+                DatabaseType.MySQL => new MySqlConnection(config.ConnectionString),
+                DatabaseType.PostgreSQL => new NpgsqlConnection(config.ConnectionString),
+                _ => throw new NotSupportedException($"Database type {config.DatabaseType} not supported")
+            };
+        }
+
         private IDbConnection CreateConnection()
         {
             return connectionConfig.DatabaseType switch

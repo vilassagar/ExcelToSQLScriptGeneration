@@ -51,6 +51,7 @@ namespace WinFormsApp1
         private Button btnConfigureColumns;
         private ListBox lstColumnMappings;
         private Button btnGenerateSQL;
+        private Button btnDirectInsert;
         private ProgressBar progressBar;
         private Label lblStatus;
 
@@ -93,7 +94,7 @@ namespace WinFormsApp1
             // Add all controls to form
             this.Controls.AddRange(new Control[] {
                 lblTitle, grpFileSelection, grpDatabaseSettings, grpColumnMapping,
-                btnGenerateSQL, progressBar, lblStatus
+                btnGenerateSQL, btnDirectInsert, progressBar, lblStatus
             });
 
             this.ResumeLayout(false);
@@ -277,6 +278,17 @@ namespace WinFormsApp1
             btnGenerateSQL.Font = new Font("Segoe UI", 9, FontStyle.Bold);
             btnGenerateSQL.Enabled = false;
             btnGenerateSQL.Click += BtnGenerateSQL_Click;
+
+            btnDirectInsert = new Button();
+            btnDirectInsert.Text = "Insert Directly to Database";
+            btnDirectInsert.Location = new Point(180, 640);
+            btnDirectInsert.Size = new Size(200, 35);
+            btnDirectInsert.UseVisualStyleBackColor = true;
+            btnDirectInsert.BackColor = Color.DarkOrange;
+            btnDirectInsert.ForeColor = Color.White;
+            btnDirectInsert.Font = new Font("Segoe UI", 9, FontStyle.Bold);
+            btnDirectInsert.Enabled = false;
+            btnDirectInsert.Click += BtnDirectInsert_Click;
 
             progressBar = new ProgressBar();
             progressBar.Location = new Point(200, 645);
@@ -570,6 +582,7 @@ namespace WinFormsApp1
 
             UpdateColumnMappingDisplay();
             btnGenerateSQL.Enabled = config.ColumnMappings.Count > 0;
+            btnDirectInsert.Enabled = config.ColumnMappings.Count > 0;
             lblStatus.Text = $"Auto-mapped {config.ColumnMappings.Count} columns.";
         }
 
@@ -643,6 +656,7 @@ namespace WinFormsApp1
             config.ColumnMappings.Clear();
             UpdateColumnMappingDisplay();
             btnGenerateSQL.Enabled = false;
+            btnDirectInsert.Enabled = false;
             lblStatus.Text = "Column mappings cleared.";
         }
 
@@ -675,6 +689,7 @@ namespace WinFormsApp1
                     config = columnMappingForm.GetConfiguration();
                     UpdateColumnMappingDisplay();
                     btnGenerateSQL.Enabled = config.ColumnMappings.Count > 0;
+                    btnDirectInsert.Enabled = config.ColumnMappings.Count > 0;
                     lblStatus.Text = $"Advanced column mapping configured. {config.ColumnMappings.Count} mappings defined.";
                 }
             }
@@ -752,8 +767,66 @@ namespace WinFormsApp1
                 btnGenerateSQL.Enabled = true;
             }
         }
+
+        private async void BtnDirectInsert_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(selectedExcelFilePath))
+                {
+                    MessageBox.Show("Please select an Excel file.", "Missing Excel File",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                if (config.ColumnMappings.Count == 0)
+                {
+                    MessageBox.Show("Please configure column mappings.", "Missing Mappings",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                btnDirectInsert.Enabled = false;
+                btnGenerateSQL.Enabled = false;
+                progressBar.Visible = true;
+                progressBar.Style = ProgressBarStyle.Continuous;
+                progressBar.Value = 0;
+                lblStatus.Text = "Inserting data directly to database...";
+
+                var generator = new ExcelSQLGenerator();
+                string selectedSheet = lblSelectedSheet.Text.Replace("Selected Sheet: ", "");
+                int totalRows = 0;
+                int batchSize = 250;
+                await System.Threading.Tasks.Task.Run(() =>
+                {
+                    generator.InsertDataDirectly(selectedExcelFilePath, selectedSheet, config, batchSize, (current, total) =>
+                    {
+                        totalRows = total;
+                        this.Invoke(new Action(() =>
+                        {
+                            progressBar.Maximum = totalRows;
+                            progressBar.Value = current;
+                            lblStatus.Text = $"Inserted {current} of {totalRows} rows...";
+                        }));
+                    });
+                });
+                progressBar.Visible = false;
+                lblStatus.Text = "Data inserted successfully!";
+                MessageBox.Show("Data inserted successfully into the database.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                progressBar.Visible = false;
+                lblStatus.Text = "Error inserting data.";
+                MessageBox.Show($"Error inserting data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnDirectInsert.Enabled = true;
+                btnGenerateSQL.Enabled = true;
+            }
+        }
     }
 }
+
 
 
 
