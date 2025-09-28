@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WinFormsApp1.Enums;
+using ExcelTOSQLUtility.Enums;
 
-namespace WinFormsApp1.Configs
+namespace ExcelTOSQLUtility.Configs
 {
     // Database connection configuration
     public class DatabaseConnectionConfig

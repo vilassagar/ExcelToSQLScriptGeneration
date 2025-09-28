@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace WinFormsApp1.InfoFiles
+namespace ExcelTOSQLUtility.InfoFiles
 {
 
     public class ExcelColumnInfo

@@ -1,4 +1,4 @@
-namespace WinFormsApp1
+namespace ExcelTOSQLUtility
 {
     internal static class Program
     {

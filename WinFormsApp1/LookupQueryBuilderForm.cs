@@ -7,9 +7,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using WinFormsApp1.Helper;
+using ExcelTOSQLUtility.Helper;
 
-namespace WinFormsApp1
+namespace ExcelTOSQLUtility
 {
     // Lookup Query Builder Form
     public partial class LookupQueryBuilderForm : Form

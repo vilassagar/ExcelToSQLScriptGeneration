@@ -7,12 +7,12 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WinFormsApp1.Configs;
-using WinFormsApp1.DTO;
-using WinFormsApp1.Enums;
-using WinFormsApp1.InfoFiles;
+using ExcelTOSQLUtility.Configs;
+using ExcelTOSQLUtility.DTO;
+using ExcelTOSQLUtility.Enums;
+using ExcelTOSQLUtility.InfoFiles;
 
-namespace WinFormsApp1.Services
+namespace ExcelTOSQLUtility.Services
 {
     // Database service for schema operations
     public class DatabaseService

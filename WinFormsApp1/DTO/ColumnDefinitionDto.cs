@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace WinFormsApp1.DTO
+namespace ExcelTOSQLUtility.DTO
 {
     // Enhanced column definition with lookup support
     public class ColumnDefinitionDto

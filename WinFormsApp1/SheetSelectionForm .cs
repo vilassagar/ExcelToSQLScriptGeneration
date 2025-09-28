@@ -9,7 +9,7 @@ using System.Windows.Forms;
 using ClosedXML.Excel;
    
 
-    namespace WinFormsApp1
+    namespace ExcelTOSQLUtility
     {
         // Sheet Selection Form
         public partial class SheetSelectionForm : Form

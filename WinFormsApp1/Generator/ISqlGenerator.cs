@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WinFormsApp1.Configs;
-using WinFormsApp1.DTO;
+using ExcelTOSQLUtility.Configs;
+using ExcelTOSQLUtility.DTO;
 
-namespace WinFormsApp1.Generator
+namespace ExcelTOSQLUtility.Generator
 {
 
     // Enhanced SQL Generator with lookup support

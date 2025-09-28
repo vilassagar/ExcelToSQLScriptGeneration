@@ -4,10 +4,10 @@ using System.Configuration;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WinFormsApp1.Enums;
+using ExcelTOSQLUtility.Enums;
 
 
-namespace WinFormsApp1.Configs
+namespace ExcelTOSQLUtility.Configs
 {
     // Configuration manager for app.config
     public static class ConfigurationManager

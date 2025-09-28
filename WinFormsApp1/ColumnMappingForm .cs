@@ -8,11 +8,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using WinFormsApp1.Configs;
-using WinFormsApp1.DTO;
-using WinFormsApp1.Enums;
+using ExcelTOSQLUtility.Configs;
+using ExcelTOSQLUtility.DTO;
+using ExcelTOSQLUtility.Enums;
 
-namespace WinFormsApp1
+namespace ExcelTOSQLUtility
 {
     public partial class ColumnMappingForm : Form
     {

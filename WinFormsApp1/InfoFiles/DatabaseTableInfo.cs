@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WinFormsApp1.DTO;
+using ExcelTOSQLUtility.DTO;
 
-namespace WinFormsApp1.InfoFiles
+namespace ExcelTOSQLUtility.InfoFiles
 {
     // Database table information
     public class DatabaseTableInfo

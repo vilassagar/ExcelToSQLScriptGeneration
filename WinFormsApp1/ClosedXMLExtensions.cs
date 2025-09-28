@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace WinFormsApp1
+namespace ExcelTOSQLUtility
 {
     // Extension methods for ClosedXML
     public static class ClosedXMLExtensions

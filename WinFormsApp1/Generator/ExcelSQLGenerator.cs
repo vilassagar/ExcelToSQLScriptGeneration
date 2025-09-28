@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WinFormsApp1.Configs;
-using WinFormsApp1.Enums;
-using WinFormsApp1.InfoFiles;
-using WinFormsApp1.Services;
+using ExcelTOSQLUtility.Configs;
+using ExcelTOSQLUtility.Enums;
+using ExcelTOSQLUtility.InfoFiles;
+using ExcelTOSQLUtility.Services;
 
-namespace WinFormsApp1.Generator
+namespace ExcelTOSQLUtility.Generator
 {
     // Enhanced Excel SQL Generator
     public class ExcelSQLGenerator

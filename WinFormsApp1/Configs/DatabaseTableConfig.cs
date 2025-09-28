@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using WinFormsApp1.DTO;
-using WinFormsApp1.Enums;
+using ExcelTOSQLUtility.DTO;
+using ExcelTOSQLUtility.Enums;
 
-namespace WinFormsApp1.Configs
+namespace ExcelTOSQLUtility.Configs
 {
 
     // Enhanced configuration class
