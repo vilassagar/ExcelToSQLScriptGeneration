@@ -7,8 +7,6 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using ClosedXML.Excel;
-using ExcelToSQLScriptGeneration;
-
    
 
     namespace WinFormsApp1

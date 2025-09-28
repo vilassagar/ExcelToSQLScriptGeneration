@@ -1,5 +1,4 @@
-﻿using ExcelToSQLScriptGeneration;
-using ClosedXML.Excel;
+﻿using ClosedXML.Excel;
 using System.ComponentModel;
 using System.Collections.Generic;
 using System.Data;
@@ -9,6 +8,12 @@ using System.Windows.Forms;
 using System.Configuration;
 using System.Drawing;
 using System.IO;
+using WinFormsApp1.Configs;
+using WinFormsApp1.Services;
+using WinFormsApp1.InfoFiles;
+using WinFormsApp1.DTO;
+using WinFormsApp1.Enums;
+using WinFormsApp1.Generator;
 
 
 
@@ -334,7 +339,7 @@ namespace WinFormsApp1
                     return;
                 }
 
-                var connectionConfig = ExcelToSQLScriptGeneration.ConfigurationManager.GetDatabaseConnection(connectionName);
+                var connectionConfig = WinFormsApp1.Configs.ConfigurationManager.GetDatabaseConnection(connectionName);
 
                 config.ConnectionConfig = connectionConfig;
                 config.DatabaseType = connectionConfig.DatabaseType;
