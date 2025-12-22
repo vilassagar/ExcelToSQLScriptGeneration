@@ -144,21 +144,136 @@ namespace ExcelTOSQLUtility.Services
             using var transaction = connection.BeginTransaction();
             try
             {
-                var columnNames = string.Join(", ", config.ColumnMappings.Select(m => $"[{m.DatabaseColumn.ColumnName}]"));
-                var tableName = string.IsNullOrEmpty(config.SchemaName) ? config.TableName : $"{config.SchemaName}.{config.TableName}";
-                var placeholders = string.Join(", ", config.ColumnMappings.Select((m, i) => $"@p{i}"));
-                string insertSql = $"INSERT INTO {tableName} ({columnNames}) VALUES ({placeholders})";
+                var columnNames = string.Join(", ", config.ColumnMappings.Select(m =>
+                    config.ConnectionConfig.DatabaseType == DatabaseType.PostgreSQL
+                        ? $"\"{m.DatabaseColumn.ColumnName}\""
+                        : $"[{m.DatabaseColumn.ColumnName}]"));
+
                 foreach (var rowValues in batchData)
                 {
-                    using var cmd = connection.CreateCommand();
-                    cmd.CommandText = insertSql;
+                    var valueParts = new List<string>();
+                    var parameters = new List<IDbDataParameter>();
                     for (int i = 0; i < rowValues.Count; i++)
                     {
-                        var param = cmd.CreateParameter();
-                        param.ParameterName = $"@p{i}";
-                        param.Value = rowValues[i] ?? DBNull.Value;
-                        cmd.Parameters.Add(param);
+                        var mapping = config.ColumnMappings[i];
+                        var dbType = mapping.DatabaseColumn.DataType?.ToLowerInvariant();
+                        if (mapping.MappingType == ColumnMappingType.StaticValue)
+                        {
+                           
+                            var staticValue = mapping.StaticValue?.Trim();
+
+                            
+                                valueParts.Add($"@p{i}");
+                                var param = connection.CreateCommand().CreateParameter();
+                                param.ParameterName = $"@p{i}";
+
+                                // Type conversion for static values
+                                if (string.IsNullOrEmpty(staticValue))
+                                {
+                                    param.Value = DBNull.Value;
+                                }
+                                else if (dbType == "timestamp" || dbType == "timestamp without time zone" || dbType == "datetime")
+                                {
+                                    if (DateTime.TryParse(staticValue, out var dt))
+                                        param.Value = dt;
+                                    else
+                                        param.Value = DBNull.Value;
+                                }
+                                else if (dbType == "int" || dbType == "integer" || dbType == "bigint" || dbType == "smallint")
+                                {
+                                    if (int.TryParse(staticValue, out var intVal))
+                                        param.Value = intVal;
+                                    else
+                                        param.Value = DBNull.Value;
+                                }
+                                else if (dbType == "decimal" || dbType == "numeric" || dbType == "float" || dbType == "double")
+                                {
+                                    if (decimal.TryParse(staticValue, out var decVal))
+                                        param.Value = decVal;
+                                    else
+                                        param.Value = DBNull.Value;
+                                }
+                                else if (dbType == "bool" || dbType == "boolean")
+                                {
+                                    if (bool.TryParse(staticValue, out var boolVal))
+                                        param.Value = boolVal;
+                                    else
+                                        param.Value = DBNull.Value;
+                                }
+                                else
+                                {
+                                    param.Value = staticValue;
+                                }
+
+                                parameters.Add(param);
+                            
+                        }
+                        else
+                        {
+                            valueParts.Add($"@p{i}");
+                            var param = connection.CreateCommand().CreateParameter();
+                            param.ParameterName = $"@p{i}";
+
+                            object value = rowValues[i];
+
+                            // Type conversion logic
+                            if (value == null || value is DBNull)
+                            {
+                                param.Value = DBNull.Value;
+                            }
+                            else if (dbType == "timestamp" || dbType == "timestamp without time zone" || dbType == "datetime")
+                            {
+                                if (value is string s && DateTime.TryParse(s, out var dt))
+                                    param.Value = dt;
+                                else if (value is DateTime dtVal)
+                                    param.Value = dtVal;
+                                else
+                                    param.Value = DBNull.Value;
+                            }
+                            else if (dbType == "int" || dbType == "integer" || dbType == "bigint" || dbType == "smallint")
+                            {
+                                if (value is string s && int.TryParse(s, out var intVal))
+                                    param.Value = intVal;
+                                else if (value is int || value is long || value is short)
+                                    param.Value = value;
+                                else
+                                    param.Value = DBNull.Value;
+                            }
+                            else if (dbType == "decimal" || dbType == "numeric" || dbType == "float" || dbType == "double")
+                            {
+                                if (value is string s && decimal.TryParse(s, out var decVal))
+                                    param.Value = decVal;
+                                else if (value is float || value is double || value is decimal)
+                                    param.Value = value;
+                                else
+                                    param.Value = DBNull.Value;
+                            }
+                            else if (dbType == "bool" || dbType == "boolean")
+                            {
+                                if (value is string s && bool.TryParse(s, out var boolVal))
+                                    param.Value = boolVal;
+                                else if (value is bool)
+                                    param.Value = value;
+                                else
+                                    param.Value = DBNull.Value;
+                            }
+                            else
+                            {
+                                // Default: treat as string
+                                param.Value = value.ToString();
+                            }
+
+                            parameters.Add(param);
+                        }
                     }
+
+                    var tableName = string.IsNullOrEmpty(config.SchemaName) ? config.TableName : $"{config.SchemaName}.{config.TableName}";
+                    string insertSql = $"INSERT INTO {tableName} ({columnNames}) VALUES ({string.Join(", ", valueParts)})";
+
+                    using var cmd = connection.CreateCommand();
+                    cmd.CommandText = insertSql;
+                    foreach (var param in parameters)
+                        cmd.Parameters.Add(param);
                     cmd.Transaction = transaction;
                     cmd.ExecuteNonQuery();
                 }

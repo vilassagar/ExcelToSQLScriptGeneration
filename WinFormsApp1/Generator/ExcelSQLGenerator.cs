@@ -1,20 +1,16 @@
 ﻿using ClosedXML.Excel;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using ExcelTOSQLUtility.Configs;
 using ExcelTOSQLUtility.Enums;
 using ExcelTOSQLUtility.InfoFiles;
 using ExcelTOSQLUtility.Services;
+using System.Text;
 
 namespace ExcelTOSQLUtility.Generator
 {
     // Enhanced Excel SQL Generator
     public class ExcelSQLGenerator
     {
-        private const int RECORDS_PER_FILE = 250;
+        private const int RECORDS_PER_FILE = 300000;
 
         public void GenerateSQLScripts(string filePath, string worksheetName, DatabaseTableConfig config)
         {
