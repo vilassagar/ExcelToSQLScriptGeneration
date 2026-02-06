@@ -10,7 +10,7 @@ namespace ExcelTOSQLUtility.Generator
     // Enhanced Excel SQL Generator
     public class ExcelSQLGenerator
     {
-        private const int RECORDS_PER_FILE = 300000;
+        private const int RECORDS_PER_FILE = 5000;
 
         public void GenerateSQLScripts(string filePath, string worksheetName, DatabaseTableConfig config)
         {
